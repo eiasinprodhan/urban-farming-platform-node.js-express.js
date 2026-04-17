@@ -1,0 +1,1423 @@
+{
+  "info": {
+    "name": "Urban Farming Platform API",
+    "description": "Complete API collection for the Interactive Urban Farming Platform. Includes authentication, vendor management, produce marketplace, rental system, orders, community forum, certifications, and plant tracking.",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "vendorToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "produceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "vendorId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rentalSpaceId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "postId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "certId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "trackingId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const res = pm.response.json();",
+                  "  pm.collectionVariables.set('customerToken', res.data.token);",
+                  "  pm.test('Registration successful', () => pm.expect(res.success).to.be.true);",
+                  "  pm.test('Token returned', () => pm.expect(res.data.token).to.be.a('string'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Customer\",\n  \"email\": \"john.customer@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"CUSTOMER\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new customer account. Rate limited to 10 requests per 15 minutes."
+          },
+          "response": [
+            {
+              "name": "201 - Registration Successful",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": \"Registration successful\",\n  \"data\": {\n    \"user\": {\n      \"id\": \"uuid-here\",\n      \"name\": \"John Customer\",\n      \"email\": \"john.customer@example.com\",\n      \"role\": \"CUSTOMER\",\n      \"status\": \"ACTIVE\",\n      \"createdAt\": \"2024-01-15T10:30:00.000Z\"\n    },\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"expiresIn\": \"7d\"\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            },
+            {
+              "name": "409 - Email Already Exists",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"success\": false,\n  \"statusCode\": 409,\n  \"message\": \"An account with this email already exists\",\n  \"errors\": null,\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            },
+            {
+              "name": "422 - Validation Error",
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "body": "{\n  \"success\": false,\n  \"statusCode\": 422,\n  \"message\": \"Validation failed\",\n  \"errors\": [\n    {\n      \"type\": \"field\",\n      \"msg\": \"Password must contain uppercase, lowercase, and number\",\n      \"path\": \"password\",\n      \"location\": \"body\"\n    }\n  ],\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Register Vendor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const res = pm.response.json();",
+                  "  pm.collectionVariables.set('vendorToken', res.data.token);",
+                  "  pm.test('Vendor registration successful', () => pm.expect(res.success).to.be.true);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Vendor\",\n  \"email\": \"jane.vendor@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"VENDOR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const res = pm.response.json();",
+                  "  pm.collectionVariables.set('adminToken', res.data.token);",
+                  "  pm.test('Login successful', () => pm.expect(res.success).to.be.true);",
+                  "  pm.test('Admin role confirmed', () => pm.expect(res.data.user.role).to.equal('ADMIN'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@urbanfarming.com\",\n  \"password\": \"Admin@123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login as admin. Rate limited to 10 attempts per 15 minutes."
+          },
+          "response": [
+            {
+              "name": "200 - Login Successful",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Login successful\",\n  \"data\": {\n    \"user\": {\n      \"id\": \"uuid-here\",\n      \"name\": \"Platform Admin\",\n      \"email\": \"admin@urbanfarming.com\",\n      \"role\": \"ADMIN\",\n      \"status\": \"ACTIVE\",\n      \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n      \"vendorProfile\": null\n    },\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"expiresIn\": \"7d\"\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            },
+            {
+              "name": "401 - Invalid Credentials",
+              "status": "Unauthorized",
+              "code": 401,
+              "body": "{\n  \"success\": false,\n  \"statusCode\": 401,\n  \"message\": \"Invalid email or password\",\n  \"errors\": null,\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login - Vendor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const res = pm.response.json();",
+                  "  pm.collectionVariables.set('vendorToken', res.data.token);",
+                  "  pm.test('Vendor login successful', () => pm.expect(res.data.user.role).to.equal('VENDOR'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"vendor1@urbanfarming.com\",\n  \"password\": \"Vendor@123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const res = pm.response.json();",
+                  "  pm.collectionVariables.set('customerToken', res.data.token);",
+                  "  pm.test('Customer login successful', () => pm.expect(res.data.user.role).to.equal('CUSTOMER'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer1@example.com\",\n  \"password\": \"Customer@123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Profile Retrieved",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Profile retrieved successfully\",\n  \"data\": {\n    \"id\": \"uuid-here\",\n    \"name\": \"Customer User 1\",\n    \"email\": \"customer1@example.com\",\n    \"role\": \"CUSTOMER\",\n    \"status\": \"ACTIVE\",\n    \"createdAt\": \"2024-01-01T00:00:00.000Z\",\n    \"vendorProfile\": null\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Customer@123456\",\n  \"newPassword\": \"NewPassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/change-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "change-password"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vendors",
+      "item": [
+        {
+          "name": "Get All Vendors (Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const res = pm.response.json();",
+                  "  if (res.data.length > 0) {",
+                  "    pm.collectionVariables.set('vendorId', res.data[0].id);",
+                  "  }",
+                  "  pm.test('Vendors retrieved', () => pm.expect(res.success).to.be.true);",
+                  "  pm.test('Pagination present', () => pm.expect(res.meta.pagination).to.exist);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/vendors?page=1&limit=10&location=New York",
+              "host": ["{{baseUrl}}"],
+              "path": ["vendors"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "location", "value": "New York" }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Vendors List",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Vendors retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"vendor-uuid\",\n      \"farmName\": \"Green Roots Farm\",\n      \"farmDescription\": \"Certified organic urban farm...\",\n      \"farmLocation\": \"New York, NY\",\n      \"farmSize\": 2500.5,\n      \"certificationStatus\": \"APPROVED\",\n      \"user\": { \"name\": \"Vendor 1\" },\n      \"_count\": { \"produce\": 12, \"rentalSpaces\": 3 }\n    }\n  ],\n  \"meta\": {\n    \"pagination\": {\n      \"total\": 8,\n      \"page\": 1,\n      \"limit\": 10,\n      \"totalPages\": 1,\n      \"hasNextPage\": false,\n      \"hasPreviousPage\": false\n    }\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Vendor By ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/vendors/{{vendorId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["vendors", "{{vendorId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Vendor Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vendorToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/me/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["vendors", "me", "profile"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Vendor Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vendorToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/me/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["vendors", "me", "dashboard"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Dashboard Data",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Dashboard data retrieved\",\n  \"data\": {\n    \"vendorProfile\": { \"farmName\": \"Green Roots Farm\" },\n    \"stats\": {\n      \"totalProduce\": 12,\n      \"activeProduce\": 10,\n      \"totalRentalSpaces\": 3,\n      \"availableSpaces\": 2,\n      \"totalOrders\": 45,\n      \"pendingOrders\": 3,\n      \"totalRevenue\": \"2540.50\"\n    },\n    \"recentCertifications\": []\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Vendor Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{vendorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"farmName\": \"Updated Green Farm\",\n  \"farmDescription\": \"Now with expanded greenhouse facilities.\",\n  \"contactPhone\": \"+1-555-9876-5432\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/vendors/me/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["vendors", "me", "profile"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Get All Vendors",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/vendors/admin/all?page=1&limit=10&isApproved=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["vendors", "admin", "all"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "isApproved", "value": "false" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Approve Vendor",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isApproved\": true,\n  \"reason\": \"All certifications verified and farm inspection passed.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/vendors/admin/{{vendorId}}/approval",
+              "host": ["{{baseUrl}}"],
+              "path": ["vendors", "admin", "{{vendorId}}", "approval"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Produce Marketplace",
+      "item": [
+        {
+          "name": "Get All Produce (Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const res = pm.response.json();",
+                  "  if (res.data.length > 0) {",
+                  "    pm.collectionVariables.set('produceId', res.data[0].id);",
+                  "  }",
+                  "  pm.test('Produce retrieved', () => pm.expect(res.success).to.be.true);",
+                  "  pm.test('Has pagination', () => pm.expect(res.meta).to.exist);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/produce?page=1&limit=12&category=VEGETABLES&sortBy=price&sortOrder=asc",
+              "host": ["{{baseUrl}}"],
+              "path": ["produce"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "12" },
+                { "key": "category", "value": "VEGETABLES" },
+                { "key": "sortBy", "value": "price" },
+                { "key": "sortOrder", "value": "asc" }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Produce List",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Produce retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"produce-uuid\",\n      \"name\": \"Organic Tomatoes\",\n      \"description\": \"Freshly harvested...\",\n      \"price\": \"4.99\",\n      \"category\": \"VEGETABLES\",\n      \"certificationStatus\": \"APPROVED\",\n      \"availableQuantity\": 50,\n      \"unit\": \"kg\",\n      \"vendor\": {\n        \"id\": \"vendor-uuid\",\n        \"farmName\": \"Green Roots Farm\",\n        \"farmLocation\": \"New York, NY\"\n      }\n    }\n  ],\n  \"meta\": {\n    \"pagination\": {\n      \"total\": 80,\n      \"page\": 1,\n      \"limit\": 12,\n      \"totalPages\": 7,\n      \"hasNextPage\": true,\n      \"hasPreviousPage\": false,\n      \"nextPage\": 2\n    }\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Search Produce",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/produce?search=tomato&minPrice=2&maxPrice=20&certificationStatus=APPROVED",
+              "host": ["{{baseUrl}}"],
+              "path": ["produce"],
+              "query": [
+                { "key": "search", "value": "tomato" },
+                { "key": "minPrice", "value": "2" },
+                { "key": "maxPrice", "value": "20" },
+                { "key": "certificationStatus", "value": "APPROVED" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Produce By ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/produce/{{produceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["produce", "{{produceId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Produce Listing (Vendor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const res = pm.response.json();",
+                  "  pm.collectionVariables.set('produceId', res.data.id);",
+                  "  pm.test('Produce created', () => pm.expect(res.success).to.be.true);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{vendorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fresh Organic Basil\",\n  \"description\": \"Freshly cut organic basil, grown without pesticides. Perfect for cooking.\",\n  \"price\": 3.99,\n  \"category\": \"HERBS\",\n  \"availableQuantity\": 100,\n  \"unit\": \"bunch\",\n  \"harvestDate\": \"2024-01-14T00:00:00.000Z\",\n  \"expiryDate\": \"2024-01-21T00:00:00.000Z\",\n  \"imageUrl\": \"https://images.example.com/basil.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/produce",
+              "host": ["{{baseUrl}}"],
+              "path": ["produce"]
+            }
+          },
+          "response": [
+            {
+              "name": "201 - Produce Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": \"Produce listed successfully\",\n  \"data\": {\n    \"id\": \"new-produce-uuid\",\n    \"vendorId\": \"vendor-profile-uuid\",\n    \"name\": \"Fresh Organic Basil\",\n    \"price\": \"3.99\",\n    \"category\": \"HERBS\",\n    \"availableQuantity\": 100,\n    \"certificationStatus\": \"APPROVED\",\n    \"isActive\": true\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Produce (Vendor)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{vendorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 4.49,\n  \"availableQuantity\": 75,\n  \"description\": \"Updated description with more details about our fresh basil.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/produce/{{produceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["produce", "{{produceId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Produce Listings (Vendor)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vendorToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/produce/vendor/my-listings?isActive=true&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["produce", "vendor", "my-listings"],
+              "query": [
+                { "key": "isActive", "value": "true" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Update Certification Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"certificationStatus\": \"APPROVED\",\n  \"adminNotes\": \"Organic certification documents verified.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/produce/{{produceId}}/certification",
+              "host": ["{{baseUrl}}"],
+              "path": ["produce", "{{produceId}}", "certification"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Rental Spaces",
+      "item": [
+        {
+          "name": "Get All Rental Spaces (Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const res = pm.response.json();",
+                  "  if (res.data.length > 0) {",
+                  "    pm.collectionVariables.set('rentalSpaceId', res.data[0].id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/rentals?page=1&limit=10&location=New York&minPrice=50&maxPrice=400",
+              "host": ["{{baseUrl}}"],
+              "path": ["rentals"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "location", "value": "New York" },
+                { "key": "minPrice", "value": "50" },
+                { "key": "maxPrice", "value": "400" }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Rental Spaces",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Rental spaces retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"space-uuid\",\n      \"location\": \"New York, NY\",\n      \"size\": 50.0,\n      \"sizeUnit\": \"sqm\",\n      \"pricePerMonth\": \"150.00\",\n      \"availability\": \"AVAILABLE\",\n      \"amenities\": [\"Water Access\", \"Composting Station\"],\n      \"vendor\": { \"farmName\": \"Green Roots Farm\" }\n    }\n  ],\n  \"meta\": { \"pagination\": { \"total\": 20, \"page\": 1, \"limit\": 10 } },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Rental Space By ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/rentals/{{rentalSpaceId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["rentals", "{{rentalSpaceId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Rental Space (Vendor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{vendorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Brooklyn, New York\",\n  \"description\": \"Beautiful sunny plot in Brooklyn community garden. Includes drip irrigation and raised beds.\",\n  \"size\": 30,\n  \"sizeUnit\": \"sqm\",\n  \"pricePerMonth\": 120,\n  \"amenities\": [\"Water Access\", \"Raised Beds\", \"Tool Shed\"],\n  \"latitude\": 40.6501,\n  \"longitude\": -73.9496\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/rentals",
+              "host": ["{{baseUrl}}"],
+              "path": ["rentals"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Book Rental Space (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-03-01T00:00:00.000Z\",\n  \"endDate\": \"2025-06-01T00:00:00.000Z\",\n  \"notes\": \"I plan to grow tomatoes and herbs. Looking forward to it!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/rentals/{{rentalSpaceId}}/book",
+              "host": ["{{baseUrl}}"],
+              "path": ["rentals", "{{rentalSpaceId}}", "book"]
+            }
+          },
+          "response": [
+            {
+              "name": "201 - Booking Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": \"Rental space booked successfully\",\n  \"data\": {\n    \"id\": \"booking-uuid\",\n    \"userId\": \"customer-uuid\",\n    \"spaceId\": \"space-uuid\",\n    \"startDate\": \"2025-03-01T00:00:00.000Z\",\n    \"endDate\": \"2025-06-01T00:00:00.000Z\",\n    \"totalPrice\": \"360.00\",\n    \"status\": \"PENDING\"\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            },
+            {
+              "name": "409 - Dates Conflict",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"success\": false,\n  \"statusCode\": 409,\n  \"message\": \"Rental space is already booked for the selected dates\",\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Bookings (Customer)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rentals/customer/my-bookings?status=PENDING",
+              "host": ["{{baseUrl}}"],
+              "path": ["rentals", "customer", "my-bookings"],
+              "query": [{ "key": "status", "value": "PENDING" }]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Rental Spaces (Vendor)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vendorToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rentals/vendor/my-spaces",
+              "host": ["{{baseUrl}}"],
+              "path": ["rentals", "vendor", "my-spaces"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Order (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const res = pm.response.json();",
+                  "  pm.collectionVariables.set('orderId', res.data.id);",
+                  "  pm.test('Order created', () => pm.expect(res.success).to.be.true);",
+                  "  pm.test('Status is PENDING', () => pm.expect(res.data.status).to.equal('PENDING'));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"produceId\": \"{{produceId}}\",\n      \"quantity\": 2\n    }\n  ],\n  \"notes\": \"Please pack carefully. Fragile herbs.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"]
+            }
+          },
+          "response": [
+            {
+              "name": "201 - Order Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": \"Order placed successfully\",\n  \"data\": {\n    \"id\": \"order-uuid\",\n    \"userId\": \"customer-uuid\",\n    \"totalAmount\": \"7.98\",\n    \"status\": \"PENDING\",\n    \"orderDate\": \"2024-01-15T10:30:00.000Z\",\n    \"orderItems\": [\n      {\n        \"id\": \"item-uuid\",\n        \"produceId\": \"produce-uuid\",\n        \"quantity\": 2,\n        \"unitPrice\": \"3.99\",\n        \"totalPrice\": \"7.98\",\n        \"produce\": { \"name\": \"Fresh Organic Basil\" }\n      }\n    ]\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            },
+            {
+              "name": "400 - Insufficient Quantity",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"success\": false,\n  \"statusCode\": 400,\n  \"message\": \"Insufficient quantity for \\\"Fresh Organic Basil\\\". Available: 5\",\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Orders (Customer)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/my-orders?page=1&limit=10&status=PENDING",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "my-orders"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "PENDING" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order (Customer)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}", "cancel"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Get All Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/orders?page=1&limit=10&status=PENDING",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "PENDING" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Update Order Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders/{{orderId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders", "{{orderId}}", "status"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Community Forum",
+      "item": [
+        {
+          "name": "Get All Posts (Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const res = pm.response.json();",
+                  "  if (res.data.length > 0) {",
+                  "    pm.collectionVariables.set('postId', res.data[0].id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/community?page=1&limit=10&tag=organic&sortBy=likesCount&sortOrder=desc",
+              "host": ["{{baseUrl}}"],
+              "path": ["community"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "tag", "value": "organic" },
+                { "key": "sortBy", "value": "likesCount" },
+                { "key": "sortOrder", "value": "desc" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Post By ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/community/{{postId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["community", "{{postId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Post",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const res = pm.response.json();",
+                  "  pm.collectionVariables.set('postId', res.data.id);",
+                  "  pm.test('Post created', () => pm.expect(res.success).to.be.true);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"My experience growing tomatoes on a balcony\",\n  \"postContent\": \"After three seasons of experimenting with balcony gardening, I have finally found the perfect method for growing tomatoes in containers. The key is choosing the right variety — cherry tomatoes work best in small spaces. I use a mixture of compost and potting soil, and water twice daily during summer. The results have been amazing — over 200 tomatoes from just two plants last summer! Happy to share more details if anyone is interested.\",\n  \"tags\": [\"tomatoes\", \"balcony-garden\", \"beginners\", \"urban-farming\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/community",
+              "host": ["{{baseUrl}}"],
+              "path": ["community"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Like a Post",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/community/{{postId}}/like",
+              "host": ["{{baseUrl}}"],
+              "path": ["community", "{{postId}}", "like"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Great post! I had similar results using cherry tomatoes. What fertilizer do you use?\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/community/{{postId}}/comments",
+              "host": ["{{baseUrl}}"],
+              "path": ["community", "{{postId}}", "comments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Post Comments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/community/{{postId}}/comments?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["community", "{{postId}}", "comments"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Moderate Post",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isApproved\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/community/admin/{{postId}}/moderate",
+              "host": ["{{baseUrl}}"],
+              "path": ["community", "admin", "{{postId}}", "moderate"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Certifications",
+      "item": [
+        {
+          "name": "Submit Certification (Vendor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const res = pm.response.json();",
+                  "  pm.collectionVariables.set('certId', res.data.id);",
+                  "  pm.test('Certification submitted', () => pm.expect(res.success).to.be.true);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{vendorToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"certifyingAgency\": \"USDA Organic\",\n  \"certificationNumber\": \"USDA-ORG-2024-78432\",\n  \"certificationDate\": \"2024-01-01T00:00:00.000Z\",\n  \"expiryDate\": \"2027-01-01T00:00:00.000Z\",\n  \"documentUrl\": \"https://docs.example.com/certification-2024.pdf\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/certifications",
+              "host": ["{{baseUrl}}"],
+              "path": ["certifications"]
+            }
+          },
+          "response": [
+            {
+              "name": "201 - Submitted",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": \"Certification submitted successfully. Pending admin review.\",\n  \"data\": {\n    \"id\": \"cert-uuid\",\n    \"vendorId\": \"vendor-uuid\",\n    \"certifyingAgency\": \"USDA Organic\",\n    \"status\": \"PENDING\",\n    \"certificationDate\": \"2024-01-01T00:00:00.000Z\"\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Certifications (Vendor)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{vendorToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/certifications/my-certifications",
+              "host": ["{{baseUrl}}"],
+              "path": ["certifications", "my-certifications"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Get All Certifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/certifications?status=PENDING&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["certifications"],
+              "query": [
+                { "key": "status", "value": "PENDING" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[Admin] Review Certification",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"adminNotes\": \"All documents verified. USDA certification confirmed valid through 2027.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/certifications/{{certId}}/review",
+              "host": ["{{baseUrl}}"],
+              "path": ["certifications", "{{certId}}", "review"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Approved",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Certification approved successfully\",\n  \"data\": {\n    \"id\": \"cert-uuid\",\n    \"status\": \"APPROVED\",\n    \"adminNotes\": \"All documents verified.\"\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "[Admin] Get Certification Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/certifications/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["certifications", "stats"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Stats",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": \"Certification statistics retrieved\",\n  \"data\": {\n    \"total\": 10,\n    \"pending\": 2,\n    \"approved\": 7,\n    \"rejected\": 1,\n    \"expired\": 0,\n    \"expiringSoon\": 1\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Plant Tracking",
+      "item": [
+        {
+          "name": "Create Plant Tracking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const res = pm.response.json();",
+                  "  pm.collectionVariables.set('trackingId', res.data.id);",
+                  "  pm.test('Tracking created', () => pm.expect(res.success).to.be.true);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plantName\": \"Cherry Tomato Plant\",\n  \"plantSpecies\": \"Solanum lycopersicum var. cerasiforme\",\n  \"plantingDate\": \"2024-01-10T00:00:00.000Z\",\n  \"expectedHarvest\": \"2024-04-10T00:00:00.000Z\",\n  \"healthStatus\": \"GOOD\",\n  \"growthStage\": \"Seedling\",\n  \"notes\": \"Started from seed. Using organic potting mix.\",\n  \"imageUrl\": \"https://images.example.com/my-tomato-plant.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tracking",
+              "host": ["{{baseUrl}}"],
+              "path": ["tracking"]
+            }
+          },
+          "response": [
+            {
+              "name": "201 - Tracking Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": \"Plant tracking created successfully\",\n  \"data\": {\n    \"id\": \"tracking-uuid\",\n    \"userId\": \"customer-uuid\",\n    \"plantName\": \"Cherry Tomato Plant\",\n    \"healthStatus\": \"GOOD\",\n    \"growthStage\": \"Seedling\",\n    \"plantingDate\": \"2024-01-10T00:00:00.000Z\",\n    \"expectedHarvest\": \"2024-04-10T00:00:00.000Z\"\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Plant Trackings",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tracking?page=1&limit=10&healthStatus=GOOD",
+              "host": ["{{baseUrl}}"],
+              "path": ["tracking"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "healthStatus", "value": "GOOD" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Upcoming Harvests",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tracking/upcoming-harvests?days=30",
+              "host": ["{{baseUrl}}"],
+              "path": ["tracking", "upcoming-harvests"],
+              "query": [{ "key": "days", "value": "30" }]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Plant Tracking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"growthStage\": \"Flowering\",\n  \"healthStatus\": \"EXCELLENT\",\n  \"notes\": \"Plant has begun flowering. Looks very healthy!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tracking/{{trackingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["tracking", "{{trackingId}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Health Log",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"healthStatus\": \"EXCELLENT\",\n  \"description\": \"Leaves are dark green and glossy. First flowers appearing. No signs of pests or disease.\",\n  \"imageUrl\": \"https://images.example.com/tomato-week3.jpg\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tracking/{{trackingId}}/health-logs",
+              "host": ["{{baseUrl}}"],
+              "path": ["tracking", "{{trackingId}}", "health-logs"]
+            }
+          },
+          "response": [
+            {
+              "name": "201 - Health Log Added",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": \"Health log added successfully\",\n  \"data\": {\n    \"id\": \"log-uuid\",\n    \"trackingId\": \"tracking-uuid\",\n    \"healthStatus\": \"EXCELLENT\",\n    \"description\": \"Leaves are dark green...\",\n    \"recordedAt\": \"2024-01-15T10:30:00.000Z\"\n  },\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Health Logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tracking/{{trackingId}}/health-logs?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["tracking", "{{trackingId}}", "health-logs"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('API is healthy', () => {",
+                  "  pm.expect(pm.response.code).to.equal(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.status).to.equal('healthy');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/health",
+              "host": ["http://localhost:3000"],
+              "path": ["health"]
+            }
+          },
+          "response": [
+            {
+              "name": "200 - Healthy",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"status\": \"healthy\",\n  \"service\": \"Urban Farming Platform API\",\n  \"version\": \"1.0.0\",\n  \"environment\": \"development\",\n  \"uptime\": \"3600s\",\n  \"timestamp\": \"2024-01-15T10:30:00.000Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Benchmark Report",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api/v1/benchmark",
+              "host": ["http://localhost:3000"],
+              "path": ["api", "v1", "benchmark"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "API Docs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:3000/api-docs",
+              "host": ["http://localhost:3000"],
+              "path": ["api-docs"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

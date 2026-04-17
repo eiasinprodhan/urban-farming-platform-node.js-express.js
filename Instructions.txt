@@ -1,0 +1,13 @@
+# 1. Install & configure
+npm install && cp .env.example .env
+
+# 2. Setup database
+npx prisma migrate dev --name init && npm run seed
+
+# 3. Start server
+npm run dev
+
+
+Admin:    admin@urbanfarming.com    / Admin@123456
+Vendor:   vendor1@urbanfarming.com / Vendor@123456
+Customer: customer1@example.com    / Customer@123456
